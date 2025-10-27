@@ -75,7 +75,7 @@ export default function App() {
     {
       id: 4,
       name: "Beef Tacos",
-      cuisine: "Mexcio",
+      cuisine: "Mexican",
       difficulty: "easy",
       cookTime: 20,
       rating: 0,
@@ -86,7 +86,7 @@ export default function App() {
       name: "Pad Thai",
       cuisine: "Thai",
       difficulty: "medium",
-      cookTime: 25,
+      cookTime: 60,
       rating: 0,
       ingredients: ["noodles", "shrimp", "peanuts", "lime"],
     },
@@ -98,14 +98,10 @@ export default function App() {
   const [sortBy, setSortBy] = useState("name");
   const [maxCookTime, setMaxCookTime] = useState(60);
 
-  useEffect(() => {
-    console.log("Recipes updated:", recipes);
-  }, []);
-
   const handleRating = (id, newRating) => {
     const updatedRecipes = recipes.map((recipe) => {
       if (recipe.id === id) {
-        recipe.rating = newRating;
+        return { ...recipe, rating: newRating };
       }
       return recipe;
     });
@@ -139,14 +135,14 @@ export default function App() {
       );
     }
 
-    // filtered = filtered.filter((recipe) => recipe.cookTime >= maxCookTime); -- Comparison is incorrect
+    filtered = filtered.filter((recipe) => recipe.cookTime <= maxCookTime); //Comparison was correct but other issues were causing this line to fail
 
     if (sortBy === "name") {
       filtered.sort((a, b) => a.name.localeCompare(b.name));
     } else if (sortBy === "cookTime") {
       filtered.sort((a, b) => a.cookTime - b.cookTime);
     } else if (sortBy === "rating") {
-      filtered.sort((a, b) => a.rating - b.rating);
+      filtered.sort((a, b) => b.rating - a.rating);
     }
 
     return filtered;
@@ -236,7 +232,7 @@ export default function App() {
               min="10"
               max="60"
               value={maxCookTime}
-              onChange={(e) => setMaxCookTime(e.target.value)}
+              onChange={(e) => setMaxCookTime(Number(e.target.value))}
               className="w-full"
             />
           </div>
@@ -247,8 +243,8 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredRecipes.map((recipe, index) => (
-            <RecipeCard key={index} recipe={recipe} onRate={handleRating} />
+          {filteredRecipes.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} onRate={handleRating} />
           ))}
         </div>
 
