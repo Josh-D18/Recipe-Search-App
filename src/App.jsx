@@ -1,12 +1,55 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
-function App() {
+function RecipeCard({ recipe, onRate }) {
+  const r = recipe;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
+      <div className="p-6">
+        <h3 className="text-xl font-bold text-gray-800 mb-2">{r.name}</h3>
+
+        <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
+          <span className="bg-orange-100 px-2 py-1 rounded">{r.cuisine}</span>
+          <span className="bg-blue-100 px-2 py-1 rounded">{r.difficulty}</span>
+          <span>⏱️ {r.cookTime}min</span>
+        </div>
+
+        <div className="mb-3">
+          <p className="text-sm font-medium text-gray-700 mb-1">Ingredients:</p>
+          <p className="text-sm text-gray-600">{r.ingredients.join(", ")}</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-gray-700">Rate:</span>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              onClick={() => onRate(r.id, star)}
+              className="text-2xl focus:outline-none"
+            >
+              {star <= r.rating ? "⭐" : "☆"}
+            </button>
+          ))}
+          <span className="text-sm text-gray-600 ml-2">({r.rating}/5)</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// RecipeCard.propTypes = {
+//   recipe: PropTypes.object.isRequired,
+//   onRate: PropTypes.func,
+//   rating: PropTypes.string,
+// };
+
+export default function App() {
   const [recipes, setRecipes] = useState([
     {
       id: 1,
       name: "Spaghetti Carbonara",
       cuisine: "Italian",
-      difficulty: "Medium",
+      difficulty: "medium",
       cookTime: 30,
       rating: 0,
       ingredients: ["pasta", "eggs", "bacon", "parmesan"],
@@ -15,7 +58,7 @@ function App() {
       id: 2,
       name: "Chicken Tikka Masala",
       cuisine: "Indian",
-      difficulty: "Hard",
+      difficulty: "hard",
       cookTime: 45,
       rating: 0,
       ingredients: ["chicken", "yogurt", "tomatoes", "spices"],
@@ -24,7 +67,7 @@ function App() {
       id: 3,
       name: "Caesar Salad",
       cuisine: "American",
-      difficulty: "Easy",
+      difficulty: "easy",
       cookTime: 15,
       rating: 0,
       ingredients: ["lettuce", "croutons", "parmesan", "dressing"],
@@ -32,8 +75,8 @@ function App() {
     {
       id: 4,
       name: "Beef Tacos",
-      cuisine: "Mexican",
-      difficulty: "Easy",
+      cuisine: "Mexcio",
+      difficulty: "easy",
       cookTime: 20,
       rating: 0,
       ingredients: ["beef", "tortillas", "cheese", "salsa"],
@@ -42,7 +85,7 @@ function App() {
       id: 5,
       name: "Pad Thai",
       cuisine: "Thai",
-      difficulty: "Medium",
+      difficulty: "medium",
       cookTime: 25,
       rating: 0,
       ingredients: ["noodles", "shrimp", "peanuts", "lime"],
@@ -92,14 +135,14 @@ function App() {
       );
     }
 
-    filtered = filtered.filter((recipe) => recipe.cookTime <= maxCookTime);
+    // filtered = filtered.filter((recipe) => recipe.cookTime >= maxCookTime); -- Comparison is incorrect
 
     if (sortBy === "name") {
       filtered.sort((a, b) => a.name.localeCompare(b.name));
     } else if (sortBy === "cookTime") {
       filtered.sort((a, b) => a.cookTime - b.cookTime);
     } else if (sortBy === "rating") {
-      filtered.sort((a, b) => b.rating - a.rating);
+      filtered.sort((a, b) => a.rating - b.rating);
     }
 
     return filtered;
@@ -124,7 +167,7 @@ function App() {
               <input
                 type="text"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
                 placeholder="Search recipes or ingredients..."
                 className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
@@ -200,54 +243,8 @@ function App() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredRecipes.map((recipe) => (
-            <div
-              key={recipe.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow"
-            >
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {recipe.name}
-                </h3>
-
-                <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
-                  <span className="bg-orange-100 px-2 py-1 rounded">
-                    {recipe.cuisine}
-                  </span>
-                  <span className="bg-blue-100 px-2 py-1 rounded">
-                    {recipe.difficulty}
-                  </span>
-                  <span>⏱️ {recipe.cookTime}min</span>
-                </div>
-
-                <div className="mb-3">
-                  <p className="text-sm font-medium text-gray-700 mb-1">
-                    Ingredients:
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    {recipe.ingredients.join(", ")}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-gray-700">
-                    Rate:
-                  </span>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onClick={() => handleRating(recipe.id, star)}
-                      className="text-2xl focus:outline-none"
-                    >
-                      {star <= recipe.rating ? "⭐" : "☆"}
-                    </button>
-                  ))}
-                  <span className="text-sm text-gray-600 ml-2">
-                    ({recipe.rating}/5)
-                  </span>
-                </div>
-              </div>
-            </div>
+          {filteredRecipes.map((recipe, index) => (
+            <RecipeCard key={index} recipe={recipe} onRate={handleRating} />
           ))}
         </div>
 
@@ -262,5 +259,3 @@ function App() {
     </div>
   );
 }
-
-export default App;
