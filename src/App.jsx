@@ -118,20 +118,24 @@ export default function App() {
     if (searchTerm) {
       filtered = filtered.filter(
         (recipe) =>
-          recipe.name.includes(searchTerm) ||
-          recipe.ingredients.some((ing) => ing.includes(searchTerm))
+          recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          recipe.ingredients.some((ing) =>
+            ing.toLowerCase().includes(searchTerm.toLowerCase())
+          ) // -- The terms were not being matched correctly due to capitalization
       );
     }
 
     if (selectedCuisine !== "all") {
       filtered = filtered.filter(
-        (recipe) => recipe.cuisine === selectedCuisine
+        (recipe) =>
+          recipe.cuisine.toLowerCase() === selectedCuisine.toLowerCase()
       );
     }
 
     if (selectedDifficulty !== "all") {
       filtered = filtered.filter(
-        (recipe) => recipe.difficulty === selectedDifficulty
+        (recipe) =>
+          recipe.difficulty.toLowerCase() === selectedDifficulty.toLowerCase()
       );
     }
 
